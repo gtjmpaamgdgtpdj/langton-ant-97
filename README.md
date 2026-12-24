@@ -64,7 +64,7 @@ The proof shows that the turns at each square copy the turns at a partner square
 
 | Black squares | Who | First published (2026, UTC) |
 |---:|---|---|
-| 741 | Benjamin Gundersen [1] | December 16, 13:03 |
+| 741 | Benjamin Gundersen [1] | December 16, 23:47 |
 | 97 | this repository | December 23, 11:48 |
 | 18 | Bartosz Naskręcki [2] | December 23, 19:38 |
 | 15 | "Not a chance" and a friend [3] | December 23, 20:13 |
@@ -84,9 +84,10 @@ From 741 to 12 took about a week. We think this was possible because everyone sh
   - straight on: 14, 26, 56, 89
   - around a corner: 49, 152, 191
 
-  The boards with 97 and 19 squares use all seven, the one with 12 uses all but the 26, and the ones with 18 and 15 use only 14, 49, 56 and 152. (A wall can be very short: one in the 19-square board is always 13 steps long.)
+  The boards with 97 and 19 squares use all seven, Peiyuan Cai's 12 uses all but the 26, and the ones with 18 and 15 use only 14, 49, 56 and 152. The 42 boards listed below are built from the same pieces: 17 of them use all seven, the other 25 all but the 26. (A wall can be very short: one in the 19-square board, and one in each of those 17, is always 13 steps long.)
 - **Small changes did not get us lower.** For each of the boards with 18, 15 and 12 squares we removed up to three squares and added fewer than we removed, in every possible way (about 335 million boards in all). We found no spiral (a frame that keeps growing forever, like the one here) among them. The added squares were those the ant first reaches within 3,500 steps. We gave up on a board when it built no wall for 1,400 steps, or when the ant was more than about 90 squares away and no clear spiral had formed, so we may have missed something.
-- **More boards with 12 squares.** In the order in which the ant first reaches them, the first six squares of Peiyuan Cai's board are `(2,0) (-2,1) (2,-3) (1,9) (9,-2) (9,4)`. With these six kept and a different choice of the other six, we found 42 more boards. We ran them for 30 million steps but did not prove them. Four others looked like spirals for a while, but were on the highway after about 18,000 steps. We searched with the first four or six squares fixed, so boards that start differently may well exist.
+- **We have not found 11 or fewer.** We ran about 1.7 billion boards with five squares, where the ant first reaches three of them within 250 steps, the fourth within 1,050 and the fifth within 1,100. In about 200,000 of them the first two straight walls were joined by a left corner of a kind we know. From each of these we made a small search that adds squares up to eleven, and from the more promising ones a much larger one. We found nothing. The same large search, started from the first four squares of Peiyuan Cai's board, finds 12-square boards within a minute. Unpromising boards were dropped on the way, so boards with 11 or fewer may still exist.
+- **More boards with 12 squares.** In the order in which the ant first reaches them, the first six squares of Peiyuan Cai's board are `(2,0) (-2,1) (2,-3) (1,9) (9,-2) (9,4)`. With these six kept and a different choice of the other six, we found 42 more boards. We only ran them for 30 million steps. Bartosz Naskręcki has since proved all 42 and added them to his page [5]. Thank you! Four others looked like spirals for a while, but were on the highway after about 18,000 steps. We searched with the first four or six squares fixed, so boards that start differently may well exist.
 
   <details><summary>The 42 boards (the other six squares of each)</summary>
 
@@ -148,7 +149,7 @@ Coordinates are as in `cells.txt`: x to the east, y to the north, ant at (0, 0) 
 1. B. Gundersen, *Langton's ant need not build a highway*, v1.0.1, 2026. https://github.com/404RubberDuck/langton-ant/releases/tag/v1.0.1
 2. B. Naskręcki, *An 18-square non-highway seed for Langton's ant*, 2026. https://hexagonmath.org/abs/2612.06705v1
 3. "Not a chance" (@aa12312412516), post on X, 2026. https://x.com/aa12312412516/status/2135832678465520070
-4. P. Cai, *Twelve black squares suffice for Langton's ant to avoid the highway*, 2026. https://github.com/Peiyuan-Cai/langton-ant-spiral-12
+4. P. Cai, *Twelve black squares suffice for Langton's ant to avoid the highway*, 2026. https://hexagonmath.org/abs/2612.06991v1 (code and proof: https://github.com/Peiyuan-Cai/langton-ant-spiral-12)
 5. B. Naskręcki, *Langton's ant without a highway*, 2026. https://nasqret.github.io/langton/ (source: https://github.com/nasqret/langton)
 6. blueprint202609, *Langton's ant: a 19-cell counterexample to the highway conjecture*, 2026. https://github.com/blueprint202609/langton-ant-19
 7. H. Ke, *Every one-black-cell Langton ant reaches the period-104 highway: a Lean-checked proof*, 2026. https://github.com/kehao95/langtons-ant-core/tree/main/one_black
