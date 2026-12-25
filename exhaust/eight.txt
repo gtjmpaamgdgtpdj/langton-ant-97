@@ -1,0 +1,3 @@
+# One board per line: the number of black squares, then x y for each (x east, y north, ant at (0, 0) facing north).
+# The first eight squares of the two boards with 10 squares, in the order of the table in the main README.
+8 2 0 3 3 -2 1 7 1 1 7 0 6 6 5 3 9

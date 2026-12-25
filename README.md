@@ -32,7 +32,7 @@ theorem cells_count : cells.length = 97 ∧ cells.Nodup
 To trust the statement one has to read only the definitions `State`, `step`, `run`, `cells`, `start` and `turn` at the top of the file.
 There is no `sorry`, no `native_decide` and no extra axiom: Lean reports `propext`, `Classical.choice` and `Quot.sound` only.
 
-The files in [`ten`](ten) prove the same for the two boards with 10 squares and for three boards with 11, and the ten files in [`twelve`](twelve) for ten boards with 12; see [Ten black squares](#ten-black-squares) and [Notes that may help](#notes-that-may-help).
+The files in [`ten`](ten) prove the same for the two boards with 10 squares and for 15 boards with 11, and the ten files in [`twelve`](twelve) for ten boards with 12; see [Ten black squares](#ten-black-squares) and [Notes that may help](#notes-that-may-help).
 
 ## Check it yourself
 
@@ -41,11 +41,18 @@ python3 check.py          # simulates the board with the bare rules, a few secon
 ulimit -s unlimited       # the proof needs a large stack
 lean Langton97.lean       # checks the proof, about 5 minutes
 lean ten/Langton10_1.lean      # the first board with 10 squares, about 2.5 minutes
+lean ten/Langton11_1.lean      # one of the 15 proofs for 11 squares, 1 to 3 minutes
 lean twelve/Langton12_1.lean   # one of the ten proofs for 12 squares, about 2 minutes
 python3 ten/check.py ten/boards.txt   # simulates the boards with 10 and 11 squares with the bare rules
 ```
 
 The version of Lean is in `lean-toolchain` (4.33.0); no other library is needed.
+
+There are three more folders:
+
+- [`generator`](generator): a program that writes the proof file for a given board. All the proof files here can be made with it, and it works for other boards too.
+- [`exhaust`](exhaust): the program and the settings behind the numbers below where we say that we tried every combination (one of them has not been repeated yet; this is said there).
+- [`failures`](failures): a list of boards that looked like spirals to us and were not, and other things that went wrong.
 
 `cells.txt` lists the 97 squares as `x y` (x to the east, y to the north). The ant starts at (0, 0) facing north; its own square is white.
 The Lean file uses the same board shifted by (-18, -20), so there the ant starts at (-18, -20).
@@ -63,22 +70,39 @@ The two boards differ in a single square: `(9,-2)` in the first, `(11,-2)` in th
 
 We then kept the first eight squares of the table and added one, two or three others:
 
-- One or two: we tried every square the ant reaches in its first 20,000 steps. One was never enough, and two gave exactly the two boards above.
-- Three: we tried only the squares the ant reaches before its walls stop, or up to 200 steps after that (55 million boards). Apart from boards that already contain one of the two above, this gave **11 boards with 11 squares**. Their last three squares are listed below. The first three boards are proved in Lean 4; the others we have only simulated, for 30 million steps.
+- One or two: we tried every combination of squares that the ant reaches in its first 20,000 steps (4,289 and 7,954,719 boards). One was never enough, and two gave exactly the two boards above.
+- Three: we tried only the squares the ant reaches before its walls stop, or up to 200 steps after that (55 million boards). This was done with a faster program that gives up on boards which look hopeless, and it has not been repeated yet with the program in [`exhaust`](exhaust). Apart from boards that already contain one of the two above, this gave **11 boards with 11 squares**.
 
-```
-  (17,-2) (17,4) (22,-5)      # Langton11_1.lean
-  (16,-1) (17,4) (22,-5)      # Langton11_2.lean
-  (17,-6) (17,-2) (23,-2)      # Langton11_3.lean
-  (12,-4) (12,-3) (13,-4)
-  (12,-1) (14,-5) (15,-3)
-  (12,-1) (15,-3) (15,-2)
-  (13,-2) (15,-3) (15,-2)
-  (14,-4) (14,0) (21,0)
-  (14,-4) (15,-3) (15,-2)
-  (16,-1) (17,4) (20,-9)
-  (17,-2) (17,4) (20,-9)
-```
+### Eleven black squares
+
+So far we have found 15 boards with 11 squares, and all of them are proved in Lean 4. The first eleven consist of the eight squares from the table above and these three:
+
+| Proof | The three added squares |
+|---|---|
+| [`Langton11_1.lean`](ten/Langton11_1.lean) | `(17,-2) (17,4) (22,-5)` |
+| [`Langton11_2.lean`](ten/Langton11_2.lean) | `(16,-1) (17,4) (22,-5)` |
+| [`Langton11_3.lean`](ten/Langton11_3.lean) | `(17,-6) (17,-2) (23,-2)` |
+| [`Langton11_4.lean`](ten/Langton11_4.lean) | `(12,-4) (12,-3) (13,-4)` |
+| [`Langton11_5.lean`](ten/Langton11_5.lean) | `(12,-1) (14,-5) (15,-3)` |
+| [`Langton11_6.lean`](ten/Langton11_6.lean) | `(12,-1) (15,-3) (15,-2)` |
+| [`Langton11_7.lean`](ten/Langton11_7.lean) | `(13,-2) (15,-3) (15,-2)` |
+| [`Langton11_8.lean`](ten/Langton11_8.lean) | `(14,-4) (15,-3) (15,-2)` |
+| [`Langton11_9.lean`](ten/Langton11_9.lean) | `(14,-4) (14,0) (21,0)` |
+| [`Langton11_10.lean`](ten/Langton11_10.lean) | `(16,-1) (17,4) (20,-9)` |
+| [`Langton11_11.lean`](ten/Langton11_11.lean) | `(17,-2) (17,4) (20,-9)` |
+
+The other four begin differently:
+
+| Proof | Squares |
+|---|---|
+| [`Langton11_12.lean`](ten/Langton11_12.lean) | `(-3,-2) (-4,-2) (-5,-1) (-3,1) (-8,-6) (-10,-7) (0,6) (4,1) (-13,-6) (-9,-11) (-10,-18)` |
+| [`Langton11_13.lean`](ten/Langton11_13.lean) | `(-3,-2) (-4,-2) (-5,-1) (-3,1) (-8,-6) (0,6) (-6,-7) (4,1) (-13,-6) (-9,-11) (-10,-18)` |
+| [`Langton11_14.lean`](ten/Langton11_14.lean) | `(0,-3) (0,-8) (1,-8) (5,-8) (6,-4) (13,-13) (-1,-13) (3,-14) (16,-9) (17,-4) (18,0)` |
+| [`Langton11_15.lean`](ten/Langton11_15.lean) | `(-3,-2) (-4,-2) (-5,-1) (-3,1) (-8,-6) (-6,-9) (0,6) (-8,-11) (4,1) (-13,-6) (-4,-15)` |
+
+![Three boards with 11 squares that begin differently, and their spirals after 60,000 steps](ten/board11.png)
+
+Once a spiral is regular, its walls and connecting pieces come back in a fixed order (the pieces are listed under [Notes that may help](#notes-that-may-help)). The two boards with 10 squares and the first eleven boards here all have the same order. `Langton11_12` and `Langton11_13` have the same order as the board with 15 squares by "Not a chance" and a friend. The orders of `Langton11_14` and `Langton11_15` differ from those of all the other boards we compared.
 
 In all these boards, removing any single square brings the highway back (checked by simulation).
 
@@ -120,18 +144,22 @@ From 741 to 10 took a little over eight days. We think this was possible because
 
 ## Notes that may help
 
-- **How low can it go?** Boards with one [7], two [8] or three [9] black squares are reported to always lead to the highway. To-marigi also reports that every board with at most six black squares, all inside the 11 × 11 box around the ant, reaches the highway [10]. We have not checked these results. If the first three are right, the smallest number is somewhere from 4 to 10.
-- **Shared pieces.** Once regular, the boards with 97, 19, 18, 15 and 12 squares are all built from the same few parts: walls made of the 32-step block, and connecting pieces of only seven kinds. Counted in steps, the pieces are:
+- **How low can it go?** Boards with one [7], two [8] or three [9] black squares are reported to always lead to the highway. To-marigi also reports that every board with at most six black squares inside the 13 × 13 box around the ant, or at most seven inside the 9 × 9 box, reaches the highway [10]. We have not checked these results. If the first three are right, the smallest number is somewhere from 4 to 10.
+- **Shared pieces.** Once regular, the boards with 97, 19, 18, 15, 12, 11 and 10 squares are all built from the same few parts: walls made of the 32-step block, and connecting pieces of only six kinds. Counted in steps, the pieces are:
   - straight on: 14, 26, 56, 89
-  - around a corner: 49, 152, 191
+  - around a corner: 49, 152
 
-  The boards with 97 and 19 squares use all seven, Peiyuan Cai's 12 uses all but the 26, and the ones with 18 and 15 use only 14, 49, 56 and 152. The other boards with 12 squares listed below are built from the same pieces: those with `(4,-12) (5,-12)` use all seven, the rest all but the 26. The two boards with 10 squares also use all but the 26. (Some boards with 11 squares need an eighth piece, a corner of 254 steps.) (A wall can be very short: one in the 19-square board, and one in each board with `(4,-12) (5,-12)`, is always 13 steps long.)
-- **Small changes did not get us lower.** For each of the boards with 18, 15 and 12 squares we removed up to three squares and added fewer than we removed, in every possible way (about 335 million boards in all). We found no spiral (a frame that keeps growing forever, like the one here) among them. The added squares were those the ant first reaches within 3,500 steps. We gave up on a board when it built no wall for 1,400 steps, or when the ant was more than about 90 squares away and no clear spiral had formed, so we may have missed something.
+  The boards with 18 and 15 squares, and `Langton11_12`, `Langton11_13` and `Langton11_15` among those with 11, use only 14, 49, 56 and 152. All the others use all six. The wall between two pieces can be very short: 13, 20 or 30 steps.
+
+  (Up to version 1.2 we also counted corners of 191 and 254 steps as pieces of their own. On a closer look, 191 is 26 and 152 with a short wall of 13 steps between them, and 254 is 89 and 152 with the same short wall.)
+- **Small changes did not get us lower.** For each of the boards with 18, 15 and 12 squares we removed up to three squares and added fewer than we removed, in every possible way (336,021,982 boards in all). Every one of them ended on the highway. The added squares were those the ant first reaches within 3,500 steps.
 - **How 10 was found.** For a long time we found nothing below 12. Two changes helped. First, our search had been looking for the next square only among those the ant reaches in the last 2,000 steps before the walls stop; now it looks much further back. Second, for the more promising boards it adds two squares at once, in every possible way. A square often helps only together with another one: in the first board above, neither `(9,-2)` nor `(11,-3)` alone gives anything special.
-- **What we tried for 9.** From the two boards with 10 squares we removed two squares and added one, and removed three and added two, in every possible way (130 million boards). The added squares were those the ant first reaches between 1,500 steps before and 6,000 steps after the moment it would have met the first of the removed ones. We are also searching from many other sets of first squares. So far we have found no spiral with 9 squares. We may have missed something.
+- **What we tried for 9.** From the two boards with 10 squares we removed two squares and added one, and removed three and added one or two, in every possible way (135,423,834 boards). Every one of them ended on the highway. The added squares were those the ant first reaches between 1,500 steps before and 6,000 steps after the moment it would have met the first of the removed ones.
+
+  We have searched more widely as well: promising sets of six or seven squares with every choice of the remaining three or two, and the boards with 10 squares with four removed and three added, more than ten billion boards in all. (This was done with a faster program that gives up on boards which look hopeless.) So far we have found no spiral with 9 squares. We may have missed something.
 - **More boards with 12 squares.** In the order in which the ant first reaches them, the first six squares of Peiyuan Cai's board are `(2,0) (-2,1) (2,-3) (1,9) (9,-2) (9,4)`. With these six kept and a different choice of the other six, we first found 42 more boards. Bartosz Naskręcki has since proved all 42 and added them to the list in [5]. Thank you! When we later let our search run to its end, **10 more** turned up. We have proved these ten in Lean 4, in the same way as the 97; the files are in [`twelve`](twelve).
 
-  With Peiyuan Cai's own board, that makes 53 boards with 12 squares that we know of. All but one of them fit a small table. Keep the six squares above and take one choice from each row:
+  With Peiyuan Cai's own board, that makes 53 boards that begin with these six squares, as far as we know. All but one of them fit a small table. Keep the six squares above and take one choice from each row:
 
   | Where | Choices |
   |---|---|
@@ -157,7 +185,7 @@ From 741 to 10 took a little over eight days. We think this was possible because
 
   All 2 × 2 × 13 = 52 combinations avoid the highway. The first choice every time gives Peiyuan Cai's board, and the ten new boards fill exactly the gaps that the first 43 had left. The one board outside the table is Peiyuan Cai's with `(2,7)` instead of `(2,-11)`. In each of the 53 boards, removing any single square brings the highway back (checked by simulation).
 
-  **We do not know whether this is the whole list.** Our search took a board that works, removed two squares, added two others (within certain limits), and went on with every new board until nothing new turned up. As a further check we kept nine squares of Peiyuan Cai's board and tried nearly every choice of the last three: once for the three in the north (about 190 million boards), once for the three in the east and south (about 30 million). Nothing beyond the 53 turned up. (The new squares were those the ant first reaches after the first six and within 5,000 steps, or 10,300 for the last one in the north. We dropped a board when it built no wall for 1,100 steps, or when the ant was more than about 90 squares away and no clear spiral had formed.) Boards that start differently may still exist. Several others looked like spirals for a while, but ended on the highway. In the latest case, `(4,10) (2,-11) (3,-10) (16,-3) (2,16) (4,22)` after the first six squares, the highway starts only at step 45,442.
+  **We do not know whether this is the whole list.** Our search took a board that works, removed two squares, added two others (within certain limits), and went on with every new board until nothing new turned up. As a further check we kept nine squares of Peiyuan Cai's board and tried every combination for the last three: once for the three in the north (210,340,596 boards), once for the three in the east and south (30,498,344 boards). Nothing beyond the 53 turned up. (The new squares were those the ant first reaches after the first six and within 5,000 steps, or 10,300 for the last one in the north.) There are also boards with 12 squares that begin differently. While searching we came across 21 that consist of the first eight squares of our boards with 10 and four others, and in which no square can be removed ([`ten/boards12.txt`](ten/boards12.txt), checked for 30 million steps). We did not look for these systematically, so there should be more. Several others looked like spirals for a while, but ended on the highway. In the latest case, `(4,10) (2,-11) (3,-10) (16,-3) (2,16) (4,22)` after the first six squares, the highway starts only at step 45,442.
 
   <details><summary>The ten new boards (the other six squares of each) and their proofs</summary>
 
@@ -175,8 +203,8 @@ From 741 to 10 took a little over eight days. We think this was possible because
   | [`Langton12_10.lean`](twelve/Langton12_10.lean) | `(4,11) (3,12) (1,11) (4,-12) (5,-12) (16,-3)` |
 
   </details>
-- **How the frame grows.** In the boards with 97, 19, 18, 15 and 12 squares, from some step on, the frame around all visited squares grows by two squares at a time, always in the order north, west, south, east (from about step 3,960 for our 97 and about step 970 for Peiyuan Cai's 12; checked up to 3 million steps). Scoring a board by how long this order lasts and by how regular its walls are made our search much faster. With the six squares above fixed, it finds boards with 12 squares in seconds.
-- **A long run of walls that ends.** This board with 11 squares, found from Peiyuan Cai's, goes on building walls, with some breaks, until step 27,749, but the highway starts at step 29,758. (On an empty board it starts at step 9,977.) A long run of walls does not always mean a spiral.
+- **How the frame grows.** In the boards with 97, 19, 18, 15, 12, 11 and 10 squares, from some step on, the frame around all visited squares grows by two squares at a time, always in the order north, west, south, east (from about step 3,960 for our 97 and about step 970 for Peiyuan Cai's 12; checked up to 3 million steps). Scoring a board by how long this order lasts and by how regular its walls are made our search much faster. With the six squares above fixed, it finds boards with 12 squares in seconds.
+- **A long run of walls that ends.** This board with 11 squares, found from Peiyuan Cai's, goes on building walls, with some breaks, until step 27,749, but the highway starts at step 29,758. (On an empty board it starts at step 9,977.) A long run of walls does not always mean a spiral. We have collected 22 boards like this in [`failures`](failures).
 
   `(-2,1) (1,9) (2,-11) (2,-3) (2,0) (2,16) (3,-10) (4,10) (9,-2) (9,4) (11,-1)`
 
