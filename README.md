@@ -93,7 +93,7 @@ The proof shows that the turns at each square copy the turns at a partner square
 
 ## How it was found
 
-- It began with a news story saying that a board without a highway had been found. As an experiment, I asked an AI system (Claude Opus 5.6) to find one without looking at the published answer. It found a board with 288 black squares.
+- It began with a news story saying that a board without a highway had been found. I watched [a video about it by Yパパ](https://www.youtube.com/watch?v=OemtG4KH8AI) (in Japanese) and wanted to check for myself. As an experiment, I asked an AI system (Claude Opus 5.6) to find one without looking at the published answer. It found a board with 288 black squares.
 - We then looked at the published 741-square board [1] and compared the two. They share the same 32-step wall block, which suggested that our board might be right.
 - To be sure, we proved it in Lean 4. **The idea of the proof follows [1]**: turns copied from a partner square, and induction over the trips.
 - After that we reduced 288 to 97 by simulated annealing: remove, add or move squares, run the ant backwards or forwards, and keep the boards that still enter the regular regime.
