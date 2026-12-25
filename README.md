@@ -12,7 +12,8 @@ Benjamin Gundersen disproved the conjecture in December 2026 with a board of **7
 This repository gives a board with **97** black squares that never builds a highway either, with a proof checked by Lean 4.
 
 When we published this on December 23, 2026, 97 was the smallest proven example we knew of.
-Within a day, boards with 18, 15 and 12 black squares appeared. **The smallest we know of now is 12, found by Peiyuan Cai** [4]; see [Since then](#since-then).
+Within a day, boards with 18, 15 and 12 black squares appeared; the 12 was found by Peiyuan Cai [4].
+On December 25 our own search found **two boards with 10 black squares**, both proved in Lean 4. As far as we know, 10 is the smallest number so far; see [Ten black squares](#ten-black-squares) and [Since then](#since-then).
 
 ## What is proved
 
@@ -31,7 +32,7 @@ theorem cells_count : cells.length = 97 ∧ cells.Nodup
 To trust the statement one has to read only the definitions `State`, `step`, `run`, `cells`, `start` and `turn` at the top of the file.
 There is no `sorry`, no `native_decide` and no extra axiom: Lean reports `propext`, `Classical.choice` and `Quot.sound` only.
 
-The ten files in [`twelve`](twelve) prove the same for ten boards with 12 squares; see [Notes that may help](#notes-that-may-help).
+The files in [`ten`](ten) prove the same for the two boards with 10 squares and for three boards with 11, and the ten files in [`twelve`](twelve) for ten boards with 12; see [Ten black squares](#ten-black-squares) and [Notes that may help](#notes-that-may-help).
 
 ## Check it yourself
 
@@ -39,13 +40,49 @@ The ten files in [`twelve`](twelve) prove the same for ten boards with 12 square
 python3 check.py          # simulates the board with the bare rules, a few seconds
 ulimit -s unlimited       # the proof needs a large stack
 lean Langton97.lean       # checks the proof, about 5 minutes
+lean ten/Langton10_1.lean      # the first board with 10 squares, about 2.5 minutes
 lean twelve/Langton12_1.lean   # one of the ten proofs for 12 squares, about 2 minutes
+python3 ten/check.py ten/boards.txt   # simulates the boards with 10 and 11 squares with the bare rules
 ```
 
 The version of Lean is in `lean-toolchain` (4.33.0); no other library is needed.
 
 `cells.txt` lists the 97 squares as `x y` (x to the east, y to the north). The ant starts at (0, 0) facing north; its own square is white.
 The Lean file uses the same board shifted by (-18, -20), so there the ant starts at (-18, -20).
+
+## Ten black squares
+
+![The first board with 10 squares, and the spiral it makes](ten/board1.png)
+
+| Proof | Squares |
+|---|---|
+| [`Langton10_1.lean`](ten/Langton10_1.lean) | `(2,0) (3,3) (-2,1) (7,1) (1,7) (0,6) (6,5) (3,9) (9,-2) (11,-3)` |
+| [`Langton10_2.lean`](ten/Langton10_2.lean) | `(2,0) (3,3) (-2,1) (7,1) (1,7) (0,6) (6,5) (3,9) (11,-3) (11,-2)` |
+
+The two boards differ in a single square: `(9,-2)` in the first, `(11,-2)` in the second. The walk is completely regular from step 3,188 on in the first board and from step 3,172 on in the second. It uses the same walls and connecting pieces as the boards with 12 squares.
+
+We then kept the first eight squares of the table and added one, two or three others:
+
+- One or two: we tried every square the ant reaches in its first 20,000 steps. One was never enough, and two gave exactly the two boards above.
+- Three: we tried only the squares the ant reaches before its walls stop, or up to 200 steps after that (55 million boards). Apart from boards that already contain one of the two above, this gave **11 boards with 11 squares**. Their last three squares are listed below. The first three boards are proved in Lean 4; the others we have only simulated, for 30 million steps.
+
+```
+  (17,-2) (17,4) (22,-5)      # Langton11_1.lean
+  (16,-1) (17,4) (22,-5)      # Langton11_2.lean
+  (17,-6) (17,-2) (23,-2)      # Langton11_3.lean
+  (12,-4) (12,-3) (13,-4)
+  (12,-1) (14,-5) (15,-3)
+  (12,-1) (15,-3) (15,-2)
+  (13,-2) (15,-3) (15,-2)
+  (14,-4) (14,0) (21,0)
+  (14,-4) (15,-3) (15,-2)
+  (16,-1) (17,4) (20,-9)
+  (17,-2) (17,4) (20,-9)
+```
+
+In all these boards, removing any single square brings the highway back (checked by simulation).
+
+We do not know whether 9 squares or fewer are possible. We are looking, and have not found any.
 
 ## Why it never ends
 
@@ -71,25 +108,27 @@ The proof shows that the turns at each square copy the turns at a partner square
 | 97 | this repository | December 23, 11:48 |
 | 18 | Bartosz Naskręcki [2] | December 23, 19:38 |
 | 15 | "Not a chance" and a friend [3] | December 23, 20:13 |
-| **12** | **Peiyuan Cai** [4] | December 24, 03:06 |
+| 12 | Peiyuan Cai [4] | December 24, 03:06 |
+| **10** | this repository | December 25 |
 
 Several people took many more steps between 741 and 97. Bartosz Naskręcki keeps the full list, with credits, pictures and checks [5]. The times above come from it.
 
 The 12-square board is a wonderful result, and we congratulate Peiyuan Cai on it. Its proof was adapted from the one in this repository, and so was the proof of a 19-square board by blueprint202609 [6]. If ours was of some small help there, we are very happy.
 
-We are looking for 11 squares or fewer ourselves. It is hard, and we have not found any.
-From 741 to 12 took about a week. We think this was possible because everyone shared their results. It is a joy to take part in this friendly race.
+Our own search for fewer squares learned a great deal from what others had shared, above all from Peiyuan Cai's board. It led us to the boards with 11 and 10 squares.
+From 741 to 10 took a little over eight days. We think this was possible because everyone shared their results. It is a joy to take part in this friendly race.
 
 ## Notes that may help
 
-- **How low can it go?** Boards with one [7], two [8] or three [9] black squares are reported to always lead to the highway. To-marigi also reports that every board with at most six black squares, all inside the 11 × 11 box around the ant, reaches the highway [10]. We have not checked these results. If the first three are right, the smallest number is somewhere from 4 to 12.
+- **How low can it go?** Boards with one [7], two [8] or three [9] black squares are reported to always lead to the highway. To-marigi also reports that every board with at most six black squares, all inside the 11 × 11 box around the ant, reaches the highway [10]. We have not checked these results. If the first three are right, the smallest number is somewhere from 4 to 10.
 - **Shared pieces.** Once regular, the boards with 97, 19, 18, 15 and 12 squares are all built from the same few parts: walls made of the 32-step block, and connecting pieces of only seven kinds. Counted in steps, the pieces are:
   - straight on: 14, 26, 56, 89
   - around a corner: 49, 152, 191
 
-  The boards with 97 and 19 squares use all seven, Peiyuan Cai's 12 uses all but the 26, and the ones with 18 and 15 use only 14, 49, 56 and 152. The other boards with 12 squares listed below are built from the same pieces: those with `(4,-12) (5,-12)` use all seven, the rest all but the 26. (A wall can be very short: one in the 19-square board, and one in each board with `(4,-12) (5,-12)`, is always 13 steps long.)
+  The boards with 97 and 19 squares use all seven, Peiyuan Cai's 12 uses all but the 26, and the ones with 18 and 15 use only 14, 49, 56 and 152. The other boards with 12 squares listed below are built from the same pieces: those with `(4,-12) (5,-12)` use all seven, the rest all but the 26. The two boards with 10 squares also use all but the 26. (Some boards with 11 squares need an eighth piece, a corner of 254 steps.) (A wall can be very short: one in the 19-square board, and one in each board with `(4,-12) (5,-12)`, is always 13 steps long.)
 - **Small changes did not get us lower.** For each of the boards with 18, 15 and 12 squares we removed up to three squares and added fewer than we removed, in every possible way (about 335 million boards in all). We found no spiral (a frame that keeps growing forever, like the one here) among them. The added squares were those the ant first reaches within 3,500 steps. We gave up on a board when it built no wall for 1,400 steps, or when the ant was more than about 90 squares away and no clear spiral had formed, so we may have missed something.
-- **We have not found 11 or fewer.** We ran about 1.7 billion boards with five squares, where the ant first reaches three of them within 250 steps, the fourth within 1,050 and the fifth within 1,100. In about 200,000 of them the first two straight walls were joined by a left corner of a kind we know. From each of these we made a small search that adds squares up to eleven, and from the more promising ones a much larger one. We found nothing. The same large search, started from the first four squares of Peiyuan Cai's board, finds 12-square boards within a minute. Unpromising boards were dropped on the way, so boards with 11 or fewer may still exist.
+- **How 10 was found.** For a long time we found nothing below 12. Two changes helped. First, our search had been looking for the next square only among those the ant reaches in the last 2,000 steps before the walls stop; now it looks much further back. Second, for the more promising boards it adds two squares at once, in every possible way. A square often helps only together with another one: in the first board above, neither `(9,-2)` nor `(11,-3)` alone gives anything special.
+- **What we tried for 9.** From the two boards with 10 squares we removed two squares and added one, and removed three and added two, in every possible way (130 million boards). The added squares were those the ant first reaches between 1,500 steps before and 6,000 steps after the moment it would have met the first of the removed ones. We are also searching from many other sets of first squares. So far we have found no spiral with 9 squares. We may have missed something.
 - **More boards with 12 squares.** In the order in which the ant first reaches them, the first six squares of Peiyuan Cai's board are `(2,0) (-2,1) (2,-3) (1,9) (9,-2) (9,4)`. With these six kept and a different choice of the other six, we first found 42 more boards. Bartosz Naskręcki has since proved all 42 and added them to the list in [5]. Thank you! When we later let our search run to its end, **10 more** turned up. We have proved these ten in Lean 4, in the same way as the 97; the files are in [`twelve`](twelve).
 
   With Peiyuan Cai's own board, that makes 53 boards with 12 squares that we know of. All but one of them fit a small table. Keep the six squares above and take one choice from each row:
@@ -136,12 +175,12 @@ From 741 to 12 took about a week. We think this was possible because everyone sh
   | [`Langton12_10.lean`](twelve/Langton12_10.lean) | `(4,11) (3,12) (1,11) (4,-12) (5,-12) (16,-3)` |
 
   </details>
-- **How the frame grows.** In the boards with 97, 19, 18, 15 and 12 squares, from some step on, the frame around all visited squares grows by two squares at a time, always in the order north, west, south, east (from about step 3,960 for our 97 and about step 970 for Peiyuan Cai's 12; checked up to 3 million steps). Scoring a board by how long this order lasts and by how regular its walls are made our search much faster. With the six squares above fixed, it finds boards with 12 squares in seconds. It has not given us 11 or fewer so far.
-- **A near miss with 11.** This board, also found from Peiyuan Cai's, goes on building walls, with some breaks, until step 27,749, but the highway starts at step 29,758. (On an empty board it starts at step 9,977.) A long run of walls does not always mean a spiral.
+- **How the frame grows.** In the boards with 97, 19, 18, 15 and 12 squares, from some step on, the frame around all visited squares grows by two squares at a time, always in the order north, west, south, east (from about step 3,960 for our 97 and about step 970 for Peiyuan Cai's 12; checked up to 3 million steps). Scoring a board by how long this order lasts and by how regular its walls are made our search much faster. With the six squares above fixed, it finds boards with 12 squares in seconds.
+- **A long run of walls that ends.** This board with 11 squares, found from Peiyuan Cai's, goes on building walls, with some breaks, until step 27,749, but the highway starts at step 29,758. (On an empty board it starts at step 9,977.) A long run of walls does not always mean a spiral.
 
   `(-2,1) (1,9) (2,-11) (2,-3) (2,0) (2,16) (3,-10) (4,10) (9,-2) (9,4) (11,-1)`
 
-Coordinates are as in `cells.txt`: x to the east, y to the north, ant at (0, 0) facing north. Apart from the ten proofs in `twelve`, these notes are results of computer searches and are separate from the proof of the 97-square board. If you find a mistake or something we missed, we would be glad to hear about it.
+Coordinates are as in `cells.txt`: x to the east, y to the north, ant at (0, 0) facing north. Apart from the proofs in `ten` and `twelve`, these notes are results of computer searches and are separate from the proof of the 97-square board. If you find a mistake or something we missed, we would be glad to hear about it.
 
 ## References
 
